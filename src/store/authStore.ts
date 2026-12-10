@@ -34,6 +34,15 @@ async function getSecureValue(key: string): Promise<string | null> {
   return SecureStore.getItemAsync(key);
 }
 
+async function setJsonValue(key: string, value: unknown): Promise<void> {
+  const serialized = value === undefined || value === null ? undefined : JSON.stringify(value);
+  if (serialized === undefined) {
+    await AsyncStorage.removeItem(key);
+    return;
+  }
+  await AsyncStorage.setItem(key, serialized);
+}
+
 export interface AuthState {
   isHydrated: boolean;
   accessToken: string | null;
@@ -105,7 +114,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     await Promise.all([
       setSecureValue(TOKEN_KEY, accessToken),
       setSecureValue(REFRESH_KEY, refreshToken),
-      AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(profile)),
+      setJsonValue(PROFILE_KEY, profile),
       devUserId
         ? AsyncStorage.setItem(DEV_USER_ID_KEY, devUserId)
         : AsyncStorage.removeItem(DEV_USER_ID_KEY),
@@ -135,7 +144,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   updateProfile: async (profile) => {
-    await AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    await setJsonValue(PROFILE_KEY, profile);
     set({ profile });
   },
 

@@ -15,12 +15,21 @@ import {
   TeamMembershipRead,
   TeamRead,
   TokenResponse,
+  TokenResponsePayload,
 } from '@/types/api';
+
+function normalizeTokenResponse(data: TokenResponsePayload): TokenResponse {
+  const profile = data.profile ?? data.user;
+  if (!profile) {
+    throw new Error('استجابة المصادقة لا تحتوي على بيانات الملف الشخصي');
+  }
+  return { ...data, profile };
+}
 
 export const authService = {
   async issueDevToken(payload: DevTokenRequest): Promise<TokenResponse> {
-    const { data } = await apiClient.post<TokenResponse>(ENDPOINTS.AUTH_TOKEN_DEV, payload);
-    return data;
+    const { data } = await apiClient.post<TokenResponsePayload>(ENDPOINTS.AUTH_TOKEN_DEV, payload);
+    return normalizeTokenResponse(data);
   },
 
   async createProfile(payload: ProfileCreate): Promise<ProfileRead> {
@@ -65,13 +74,13 @@ export const authService = {
 
   // Live backend extended auth endpoints
   async login(payload: LoginRequest): Promise<TokenResponse> {
-    const { data } = await apiClient.post<TokenResponse>(ENDPOINTS.AUTH_LOGIN, payload);
-    return data;
+    const { data } = await apiClient.post<TokenResponsePayload>(ENDPOINTS.AUTH_LOGIN, payload);
+    return normalizeTokenResponse(data);
   },
 
   async signup(payload: SignupRequest): Promise<TokenResponse> {
-    const { data } = await apiClient.post<TokenResponse>(ENDPOINTS.AUTH_SIGNUP, payload);
-    return data;
+    const { data } = await apiClient.post<TokenResponsePayload>(ENDPOINTS.AUTH_SIGNUP, payload);
+    return normalizeTokenResponse(data);
   },
 
   async checkUsername(username: string): Promise<{ username: string; available: boolean }> {

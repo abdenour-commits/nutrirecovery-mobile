@@ -36,7 +36,7 @@ async function attemptTokenRefresh(): Promise<string | null> {
 
     const newAccessToken = res.data?.access_token as string | undefined;
     const newRefreshToken = (res.data?.refresh_token as string | undefined) ?? refreshToken;
-    const nextProfile = res.data?.profile ?? profile;
+    const nextProfile = res.data?.profile ?? res.data?.user ?? profile;
 
     if (newAccessToken && nextProfile) {
       await setSession({

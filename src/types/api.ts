@@ -85,7 +85,17 @@ export interface TokenResponse {
   refresh_token?: string;
   token_type?: string;
   expires_in?: number;
+  refresh_expires_in?: number;
   profile: ProfileRead;
+}
+
+/**
+ * Raw payload returned by the live backend auth endpoints.
+ * It may expose the authenticated account under `user` instead of `profile`.
+ */
+export interface TokenResponsePayload extends Omit<TokenResponse, 'profile'> {
+  profile?: ProfileRead;
+  user?: ProfileRead;
 }
 
 // Extended live-backend auth endpoints (supported when deployed server enables them)
